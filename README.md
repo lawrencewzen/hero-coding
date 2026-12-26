@@ -218,7 +218,7 @@ This file is **gitignored** by default (see `.gitignore`). Keep it out of versio
 |---|---|---|---|
 | `target_repo`     | yes | — | Path to the target git repo (relative paths resolve against the project root) |
 | `target_base_ref` | no  | `main` | Branch / ref each worktree is cut from |
-| `max_retries`     | no  | `3` | Round budget per story (story-level `max_retries:` overrides) |
+| `max_retries`     | no  | `3` | Round budget per story, minimum 1 (story-level `max_retries:` overrides) |
 | `max_parallel`    | no  | `2` | Concurrent stories the watcher will process |
 | `default_verify`  | no  | `[]` | Default verifier commands when a story has no `verify:` |
 | `verify_timeout_ms` | no | `120000` | Per-command timeout for the verifier |
@@ -295,7 +295,7 @@ Frontmatter fields:
 | `id` | yes | Must match `[A-Za-z0-9][A-Za-z0-9._-]*` (used as git branch suffix) |
 | `title` | yes | Human-readable title |
 | `priority` | no | `low` \| `normal` \| `high` (default `normal`) |
-| `max_retries` | no | Overrides `roles.yaml`'s `max_retries` for this story |
+| `max_retries` | no | Overrides `roles.yaml`'s `max_retries` for this story, minimum 1 |
 | `verify` | no | Shell commands the Verifier runs after each round. Either a flat list (single "default" tier) or an ordered map of named tiers — see below |
 | `scope` | no | Glob patterns the auto-rescue commit will stage (others left untouched) |
 

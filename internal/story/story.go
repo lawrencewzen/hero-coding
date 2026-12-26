@@ -131,8 +131,8 @@ func normalize(r rawFrontmatter) (Frontmatter, error) {
 		return Frontmatter{}, fmt.Errorf("frontmatter.priority %q invalid (low|normal|high)", r.Priority)
 	}
 
-	if r.MaxRetries != nil && *r.MaxRetries < 0 {
-		return Frontmatter{}, fmt.Errorf("frontmatter.max_retries must be non-negative")
+	if r.MaxRetries != nil && *r.MaxRetries < 1 {
+		return Frontmatter{}, fmt.Errorf("frontmatter.max_retries must be at least 1")
 	}
 	verify, err := parseVerify(r.Verify)
 	if err != nil {
