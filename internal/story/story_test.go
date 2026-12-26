@@ -3,6 +3,8 @@ package story
 import (
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -108,6 +110,22 @@ verify: "go test"
 body`)
 	if _, err := Parse(p); err == nil {
 		t.Fatal("expected error for scalar verify (must be list or map)")
+	}
+}
+
+func TestParse_MaxRetries(t *testing.T) {
+	for _, limit := range []int{-1, 0, 1, 3} {
+		p := writeStory(t, "us-x.md", "---\nid: us-x\ntitle: Demo\nmax_retries: "+strconv.Itoa(limit)+"\n---\nbody")
+		s, err := Parse(p)
+		if limit < 1 {
+			if err == nil || !strings.Contains(err.Error(), "frontmatter.max_retries") {
+				t.Errorf("max_retries=%d: expected a frontmatter.max_retries error, got %v", limit, err)
+			}
+		} else if err != nil {
+			t.Errorf("max_retries=%d: %v", limit, err)
+		} else if s.Frontmatter.MaxRetries == nil || *s.Frontmatter.MaxRetries != limit {
+			t.Errorf("max_retries=%d: override was not preserved", limit)
+		}
 	}
 }
 

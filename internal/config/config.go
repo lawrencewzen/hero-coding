@@ -256,6 +256,9 @@ func loadRoles(path string) (map[string]RoleAssignment, TargetConfig, rolesYAML,
 	if err := yaml.Unmarshal(raw, &r); err != nil {
 		return nil, TargetConfig{}, rolesYAML{}, fmt.Errorf("parse %s: %w", path, err)
 	}
+	if r.MaxRetries != nil && *r.MaxRetries < 1 {
+		return nil, TargetConfig{}, rolesYAML{}, fmt.Errorf("%s: max_retries must be at least 1", path)
+	}
 	roles := map[string]RoleAssignment{}
 	for name, src := range map[string]roleYAML{"worker": r.Worker, "reviewer": r.Reviewer, "planner": r.Planner} {
 		if strings.TrimSpace(src.Provider) == "" {

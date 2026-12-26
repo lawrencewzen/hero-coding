@@ -218,7 +218,7 @@ keys:
 |---|---|---|---|
 | `target_repo`     | 是 | — | 目标 git 仓库路径(相对路径以项目根目录为基准) |
 | `target_base_ref` | 否 | `main` | 每个 worktree 的 base 分支 / ref |
-| `max_retries`     | 否 | `3` | 单 story 的轮次预算(story 自带 `max_retries:` 会覆盖) |
+| `max_retries`     | 否 | `3` | 单 story 的轮次预算,最少 1 轮(story 自带 `max_retries:` 会覆盖) |
 | `max_parallel`    | 否 | `2` | watcher 并发处理的 story 数 |
 | `default_verify`  | 否 | `[]` | story 没声明 `verify:` 时的默认命令 |
 | `verify_timeout_ms` | 否 | `120000` | Verifier 单条命令的超时(毫秒) |
@@ -295,7 +295,7 @@ Frontmatter 字段:
 | `id` | 是 | 必须匹配 `[A-Za-z0-9][A-Za-z0-9._-]*` (用作 git 分支后缀) |
 | `title` | 是 | 人类可读的标题 |
 | `priority` | 否 | `low` \| `normal` \| `high` (默认 `normal`) |
-| `max_retries` | 否 | 覆盖 `roles.yaml` 里 `max_retries` 的 story 级值 |
+| `max_retries` | 否 | 覆盖 `roles.yaml` 里的 `max_retries`,最少 1 轮 |
 | `verify` | 否 | Verifier 每轮跑的 shell 命令。可写成平铺 list(单 "default" tier)或有序 map(分层),见下面 |
 | `scope` | 否 | Glob 模式列表,auto-rescue commit 只 stage 这些路径(其它文件不动) |
 

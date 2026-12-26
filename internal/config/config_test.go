@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -281,6 +282,26 @@ func TestLoad_RuntimeDefaults(t *testing.T) {
 	}
 	if cfg.VerifyTimeout.Milliseconds() != 120_000 {
 		t.Errorf("VerifyTimeout default: got %v", cfg.VerifyTimeout)
+	}
+}
+
+func TestLoad_MaxRetries(t *testing.T) {
+	for _, limit := range []int{-1, 0, 1, 3} {
+		root := writeTree(t, map[string]string{
+			"config/providers/ring.yaml": ringYAML,
+			"config/roles.yaml":          rolesRingOnly + "max_retries: " + strconv.Itoa(limit) + "\n",
+			"config.local.yaml":          secretsBoth,
+		})
+		cfg, err := Load(root)
+		if limit < 1 {
+			if err == nil || !strings.Contains(err.Error(), "max_retries") {
+				t.Errorf("max_retries=%d: expected a max_retries error, got %v", limit, err)
+			}
+		} else if err != nil {
+			t.Errorf("max_retries=%d: %v", limit, err)
+		} else if cfg.MaxRetries != limit {
+			t.Errorf("max_retries=%d: got %d", limit, cfg.MaxRetries)
+		}
 	}
 }
 
