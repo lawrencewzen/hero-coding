@@ -4,6 +4,7 @@ package dispatcher
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -97,11 +98,20 @@ func NewWithRoles(cfg *config.Config, paths Paths, roles role.Roles) (*Dispatche
 // The setup-target.sh script also wipes runs/state/ for the common case,
 // so this function is the dispatcher-side belt for any path that did not
 // run that script.
-func (d *Dispatcher) canResume(ctx context.Context, prior *state.Stats) string {
-	if _, err := git(ctx, d.cfg.Target.Repo, "rev-parse", "--verify", prior.BaseSha+"^{commit}"); err != nil {
-		return fmt.Sprintf("baseSha %s no longer exists in target repo: %v", prior.BaseSha, err)
+func (d *Dispatcher) canResume(ctx context.Context, prior *state.Stats) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
 	}
-	return ""
+	if _, err := git(ctx, d.cfg.Target.Repo, "rev-parse", "--verify", prior.BaseSha+"^{commit}"); err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
+		}
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return "", err
+		}
+		return fmt.Sprintf("baseSha %s no longer exists in target repo: %v", prior.BaseSha, err), nil
+	}
+	return "", nil
 }
 
 // RunOnce processes a single story file end-to-end.
@@ -121,7 +131,11 @@ func (d *Dispatcher) RunOnce(ctx context.Context, storyPath string) (*state.Stat
 	resume := prior != nil && prior.FinalStatus == "running"
 
 	if resume {
-		if reason := d.canResume(ctx, prior); reason != "" {
+		reason, err := d.canResume(ctx, prior)
+		if err != nil {
+			return prior, fmt.Errorf("resume preflight: %w", err)
+		}
+		if reason != "" {
 			d.log.Warn("resume preconditions failed — discarding stale state and starting fresh",
 				"reason", reason)
 			_ = state.Clear(d.paths.StateDir, storyKey)
